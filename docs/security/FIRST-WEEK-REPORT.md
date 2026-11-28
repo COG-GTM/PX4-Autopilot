@@ -70,7 +70,7 @@ Paths are relative to the repository root. "Signing" means MAVLink version 2 mes
 | Radio control over MAVLink | `MANUAL_CONTROL`, `RC_CHANNELS_OVERRIDE` | `src/modules/mavlink/mavlink_receiver.cpp` | Signing only |
 | Satellite positioning and correction data | Receiver serial port; MAVLink `GPS_RTCM_DATA` | `src/drivers/gps/`, `src/modules/mavlink/mavlink_receiver.cpp` | None on the serial port; signing only for the MAVLink message |
 | CAN bus peripherals | DroneCAN and Cyphal nodes | `src/drivers/uavcan/`, `src/drivers/cyphal/` | None |
-| Simulator link | MAVLink `HIL_*` messages in simulation mode; `HIL_GPS` also in normal mode when the parameter `MAV_USEHILGPS` is set | `src/modules/mavlink/mavlink_receiver.cpp`, `src/modules/simulation/simulator_mavlink/` | Mode flag or parameter; signing only |
+| Simulator link | MAVLink `HIL_*` messages in simulation mode; `HIL_GPS` also in normal mode when the parameter `MAV_USEHILGPS` is set and the message carries the vehicle's own system identifier; the simulator's own socket in SITL | `src/modules/mavlink/mavlink_receiver.cpp`; `src/modules/simulation/simulator_mavlink/` (separate receiver, no signing) | Mode flag or parameter, plus signing, on the MAVLink receiver; none on the simulator socket |
 
 ---
 
