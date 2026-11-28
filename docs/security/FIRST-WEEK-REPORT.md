@@ -149,7 +149,7 @@ Severity uses a four-level scale: critical, high, medium, low. A fault that stop
 - **What:** a value that can be set from outside is used as a size without a check against the storage it fills.
 - **Reachable only** in hardware-in-the-loop simulation mode, which is not used in flight. Read only.
 - **Severity:** low.
-- **Upstream:** same code on `main`, so not known to be fixed. For that reason the file, line and trigger are left out of this report. They are held on the review machine and should go to the upstream project through its private security reporting channel, not in public.
+- **Upstream:** same code on `main`, so not known to be fixed. For that reason the file, line and trigger are left out of this report. They are held on the review machine. When the owner decides to report it, follow the upstream `SECURITY.md`: propose a tested fix, and keep the way to trigger the fault private.
 
 ### 3.4 Reviewed and found adequate at this commit
 
