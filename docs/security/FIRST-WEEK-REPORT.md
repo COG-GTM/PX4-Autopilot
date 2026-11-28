@@ -44,7 +44,7 @@ Findings 3 and 4 were not fixed here. They could not be reproduced in the simula
 
 1. **This week:** review and merge the two fixes.
 2. **This month:** move the fork to the `v1.18.0` release. That brings the fixes for findings 1, 3 and 4. Findings 2 and 6 are fixed only on the upstream development branch: keep the fix from this review for finding 2, and take the upstream change for finding 6 when the fork next moves forward.
-3. **Before any production flight:** turn on MAVLink message signing on every link and treat the signing key as a secret. Load the same key on every ground station and companion computer first, because their unsigned commands are refused once signing is on. Without it, anyone who can reach the radio link can command the vehicle.
+3. **Before any production flight:** turn on MAVLink message signing, which applies to every link at once including USB, and treat the signing key as a secret. Load the same key on every ground station and companion computer first, because their unsigned commands are refused once signing is on. Without it, anyone who can reach the radio link can command the vehicle.
 4. **Ongoing:** check the fork against upstream security fixes every week, and run the simulator tests with the memory checker on every change. Both can be automated.
 
 ### Limits of this review
@@ -161,6 +161,6 @@ Severity uses a four-level scale: critical, high, medium, low. A fault that stop
 
 - No hardware, no NuttX build, no bootloader run.
 - Companion-computer link, CAN and satellite receiver drivers: mapped only.
-- Upstream fixes in the gap that were not examined one by one. Search `git log 2c47a16f56..v1.18.0` for `fix(` to list them.
+- Upstream fixes in the gap that were not examined one by one. To list them, fetch the upstream tags (`git fetch https://github.com/PX4/PX4-Autopilot.git --tags`) and search `git log 2c47a16f56..v1.18.0` for `fix(`.
 - `PX4_ASAN=1 make tests` does not finish on the review machine because the bundled fuzzing library fails to compile there, so only `rc_tests` ran under the memory checker.
 - The new Python test is not wired into continuous integration.
