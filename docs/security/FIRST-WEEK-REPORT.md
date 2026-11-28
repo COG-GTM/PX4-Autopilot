@@ -44,7 +44,7 @@ Findings 3 and 4 were not fixed here. They could not be reproduced in the simula
 
 1. **This week:** review and merge the two fixes.
 2. **This month:** move the fork to the `v1.18.0` release. That brings the fixes for findings 1, 3 and 4. Findings 2 and 6 are fixed only on the upstream development branch: keep the fix from this review for finding 2, and take the upstream change for finding 6 when the fork next moves forward.
-3. **Before any production flight:** turn on MAVLink message signing on every link and treat the signing key as a secret. Without it, anyone who can reach the radio link can command the vehicle.
+3. **Before any production flight:** turn on MAVLink message signing on every link and treat the signing key as a secret. Load the same key on every ground station and companion computer first, because their unsigned commands are refused once signing is on. Without it, anyone who can reach the radio link can command the vehicle.
 4. **Ongoing:** check the fork against upstream security fixes every week, and run the simulator tests with the memory checker on every change. Both can be automated.
 
 ### Limits of this review
@@ -61,7 +61,7 @@ Paths are relative to the repository root. "Signing" means MAVLink version 2 mes
 |---|---|---|---|
 | MAVLink messages | Telemetry radio, USB, Ethernet, Wi-Fi | `src/modules/mavlink/mavlink_receiver.cpp` (dispatch at `handle_message`), `mavlink_main.cpp` (forwarding), `mavlink_mission.cpp`, `mavlink_timesync.cpp`, `mavlink_sign_control.cpp` | Signing, off by default |
 | Remote shell over MAVLink | `SERIAL_CONTROL` message | `src/modules/mavlink/mavlink_receiver.cpp`, `mavlink_shell.cpp` | Signing only |
-| Parameter updates | MAVLink `PARAM_SET` and related; CAN parameter bridge | `src/modules/mavlink/mavlink_parameters.cpp`, `src/lib/parameters/parameters.cpp`, `src/drivers/uavcan/uavcan_servers.cpp` | Signing only. Range limits in parameter metadata are not enforced on write. |
+| Parameter updates | MAVLink `PARAM_SET` and related; CAN parameter bridge | `src/modules/mavlink/mavlink_parameters.cpp`, `src/lib/parameters/parameters.cpp`, `src/drivers/uavcan/uavcan_main.cpp` | Signing only. Range limits in parameter metadata are not enforced on write. |
 | File transfer | MAVLink `FILE_TRANSFER_PROTOCOL` | `src/modules/mavlink/mavlink_ftp.cpp` | Signing only; path checks in `_validatePath` and `_validatePathIsWritable` |
 | Log transfer | MAVLink `LOG_REQUEST_*`, `LOG_ERASE`; log streaming | `src/modules/mavlink/mavlink_log_handler.cpp`, `mavlink_ulog.cpp` | Signing only |
 | Firmware and bootloader update | USB or serial to the bootloader; update file on the storage card; CAN firmware server | `platforms/nuttx/src/bootloader/common/bl.c`, `image_toc.c`, `crypto.c`; `src/systemcmds/bl_update/bl_update.cpp`; `src/drivers/bootloaders/boot_app_shared.c`; `src/drivers/uavcan/uavcan_servers.cpp` | Image signature check only on boards built with the secure bootloader option |
