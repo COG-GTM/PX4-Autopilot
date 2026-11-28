@@ -68,9 +68,9 @@ Paths are relative to the repository root. "Signing" means MAVLink version 2 mes
 | Companion-computer link | Serial or UDP (User Datagram Protocol) to an onboard computer | `src/modules/uxrce_dds_client/uxrce_dds_client.cpp`, `vehicle_command_srv.cpp`, `srv_base.cpp`; `src/modules/zenoh/zenoh.cpp`; MAVLink "onboard" instances use the MAVLink files above | None in the flight software; trust is assumed |
 | Radio control input | Receiver serial port | `src/drivers/rc_input/RCInput.cpp`; `src/lib/rc/sbus.cpp`, `dsm.cpp`, `st24.cpp`, `sumd.cpp`, `crsf.cpp`, `ghst.cpp`, `common_rc.cpp`; `src/drivers/rc/crsf_rc/CrsfParser.cpp`, `ghst_rc/`, `dsm_rc/`, `sbus_rc/` | Per-protocol checksum only |
 | Radio control over MAVLink | `MANUAL_CONTROL`, `RC_CHANNELS_OVERRIDE` | `src/modules/mavlink/mavlink_receiver.cpp` | Signing only |
-| Satellite positioning and correction data | Receiver serial port; MAVLink `GPS_RTCM_DATA` | `src/drivers/gps/`, `src/modules/mavlink/mavlink_receiver.cpp` | None |
+| Satellite positioning and correction data | Receiver serial port; MAVLink `GPS_RTCM_DATA` | `src/drivers/gps/`, `src/modules/mavlink/mavlink_receiver.cpp` | None on the serial port; signing only for the MAVLink message |
 | CAN bus peripherals | DroneCAN and Cyphal nodes | `src/drivers/uavcan/`, `src/drivers/cyphal/` | None |
-| Simulator link | MAVLink `HIL_*` messages, simulation mode only | `src/modules/mavlink/mavlink_receiver.cpp`, `src/modules/simulation/simulator_mavlink/` | Mode flag |
+| Simulator link | MAVLink `HIL_*` messages in simulation mode; `HIL_GPS` also in normal mode when the parameter `MAV_USEHILGPS` is set | `src/modules/mavlink/mavlink_receiver.cpp`, `src/modules/simulation/simulator_mavlink/` | Mode flag or parameter; signing only |
 
 ---
 
