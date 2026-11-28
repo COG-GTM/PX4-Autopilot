@@ -137,8 +137,8 @@ def main() -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
-        "--url", default="udpin:0.0.0.0:14550",
-        help="pymavlink connection URL (default: udpin:0.0.0.0:14550)",
+        "--url", default="udpin:127.0.0.1:14550",
+        help="pymavlink connection URL (default: udpin:127.0.0.1:14550)",
     )
     parser.add_argument(
         "--timeout", type=float, default=5.0,
