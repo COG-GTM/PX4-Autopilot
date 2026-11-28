@@ -7,10 +7,14 @@ interrupted by LOG_ERASE.  A LOG_REQUEST_DATA for an identifier that was
 valid before the erase must not be served from the closed file, and the
 vehicle has to stay responsive.
 
+WARNING: this test sends LOG_ERASE, which deletes every log of the
+connected vehicle.  Only run it against a throwaway simulator instance,
+and pass --erase-logs to confirm.
+
 Run against a software-in-the-loop (SITL) instance:
     make px4_sitl_default
     build/px4_sitl_default/bin/px4 -d
-    python3 test/test_mavlink_log_protocol.py
+    python3 test/test_mavlink_log_protocol.py --erase-logs
 
 Requirements:
     pip install pymavlink
@@ -83,16 +87,21 @@ def run_log_tests(mav: Any, timeout: float) -> None:
     print("=== Log download tests ===")
 
     entry = _request_list(mav, timeout)
-    if entry is None or entry.num_logs == 0:
-        print("  SKIP: the vehicle reports no logs, nothing to download")
+    if not _check(
+        "vehicle lists at least one log",
+        entry is not None and entry.num_logs > 0
+        and entry.get_srcSystem() == mav.target_system, True,
+    ):
         return
 
     log_id = int(entry.id)
 
-    _check(
+    if not _check(
         "LOG_REQUEST_DATA for a listed log -> LOG_DATA",
         _request_data(mav, log_id, 90, timeout) is not None, True,
-    )
+    ):
+        # Not the state this test is about, so leave the logs alone.
+        return
 
     mav.mav.log_request_end_send(mav.target_system, mav.target_component)
     time.sleep(0.5)
@@ -135,7 +144,15 @@ def main() -> int:
         "--timeout", type=float, default=5.0,
         help="Per-message receive timeout in seconds (default: 5)",
     )
+    parser.add_argument(
+        "--erase-logs", action="store_true",
+        help="Confirm that all logs of the connected vehicle may be erased",
+    )
     args = parser.parse_args()
+
+    if not args.erase_logs:
+        print("Refusing to run: this test erases all logs. Pass --erase-logs.")
+        return 2
 
     mav = connect(args.url)
     run_log_tests(mav, args.timeout)
@@ -143,7 +160,7 @@ def main() -> int:
     passed = sum(_results)
     total = len(_results)
     print(f"\nResult: {passed}/{total} passed")
-    return 0 if passed == total else 1
+    return 0 if total > 0 and passed == total else 1
 
 
 if __name__ == "__main__":
