@@ -9,7 +9,7 @@ Upload an ULog file to the logs.px4.io web server.
 
 from __future__ import print_function
 
-from argparse import ArgumentParser
+from argparse import ArgumentParser, ArgumentTypeError
 from six.moves import input
 import subprocess
 import sys
@@ -51,6 +51,19 @@ def get_git_email():
     return output.decode("utf-8").replace('\n', '')
 
 
+TRUE_VALUES = ('true', '1', 'yes', 'y', 'on')
+FALSE_VALUES = ('false', '0', 'no', 'n', 'off')
+
+def parse_bool(value):
+    """ argparse type for a boolean option value (type=bool treats any non-empty string as True) """
+    normalized = value.strip().lower()
+    if normalized in TRUE_VALUES:
+        return True
+    if normalized in FALSE_VALUES:
+        return False
+    raise ArgumentTypeError("invalid boolean value: '" + value + "' (use true or false)")
+
+
 def main():
     global quiet
     parser = ArgumentParser(description=__doc__)
@@ -74,8 +87,10 @@ def main():
                         help="A rating for the flight (only used for type flightreport).")
     parser.add_argument("--windSpeed", dest="windSpeed", type=int, default=-1,
                         help="A wind speed category for the flight (only used for flightreport).")
-    parser.add_argument("--public", dest="public", type=bool, default=True,
-                        help="Whether the log is uploaded as public (only used for flightreport).")
+    parser.add_argument("--public", dest="public", type=parse_bool, default=True,
+                        metavar="{true,false}",
+                        help="Whether the log is uploaded as public (default: true), "
+                             "use --public false for a non-public upload (only used for flightreport).")
     parser.add_argument("FILE", help="ULog file(s)", nargs="+")
     args = parser.parse_args()
 
