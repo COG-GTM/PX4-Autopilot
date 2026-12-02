@@ -31,7 +31,7 @@
 
 
 from __future__ import print_function
-import os, sys, time, datetime, piexif
+import os, sys, time, datetime, traceback, piexif
 from pyulog import *
 from pyulog.px4 import *
 from PIL import Image
@@ -99,48 +99,6 @@ def load_ulog_file(file_name):
     msg_filter = ['camera_capture']
     try:
         ulog = ULog(file_name, msg_filter)
-    except FileNotFoundError:
-        print("Error: file %s not found" % file_name)
-        raise
-
-    # catch all other exceptions and turn them into an ULogException
-    except Exception as error:
-        traceback.print_exception(*sys.exc_info())
-        raise ULogException()
-
-    # filter messages with timestamp = 0 (these are invalid).
-    # The better way is not to publish such messages in the first place, and fix
-    # the code instead (it goes against the monotonicity requirement of ulog).
-    # So we display the values such that the problem becomes visible.
-#    for d in ulog.data_list:
-#        t = d.data['timestamp']
-#        non_zero_indices = t != 0
-#        if not np.all(non_zero_indices):
-#            d.data = np.compress(non_zero_indices, d.data, axis=0)
-
-    return ulog
-
-class ULogException(Exception):
-    """
-    Exception to indicate an ULog parsing error. It is most likely a corrupt log
-    file, but could also be a bug in the parser.
-    """
-    pass
-
-
-def load_ulog_file(file_name):
-    """ load an ULog file
-    :return: ULog object
-    """
-    # The reason to put this method into helper is that the main module gets
-    # (re)loaded on each page request. Thus the caching would not work there.
-
-    # load only the messages we really need
-    
-
-    msg_filter = ['camera_capture']
-    try:
-        ulog = ULog(file_name)
     except FileNotFoundError:
         print("Error: file %s not found" % file_name)
         raise
