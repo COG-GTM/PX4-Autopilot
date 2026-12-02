@@ -350,7 +350,7 @@ When set to -1 (default), the value depends on the function (see {:}).
                 'long':
 '''Allows to reverse the output range for each channel.
 Note: this is only useful for servos.
-'''.format(channel_label),
+''',
                 },
             'type': 'bitmask',
             'default': 0,
