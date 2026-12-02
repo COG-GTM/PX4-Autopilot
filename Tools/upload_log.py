@@ -27,6 +27,9 @@ except ImportError as e:
 
 quiet = False
 
+# number of characters of the server response shown when an upload fails
+ERROR_BODY_EXCERPT_LENGTH = 200
+
 def ask_value(text, default=None):
     """ ask the user to provide a certain value """
     if quiet:
@@ -109,6 +112,8 @@ def main():
         payload['windSpeed'] = args.windSpeed
         payload['public'] = str(args.public).lower()
 
+    failed = False
+
     for file_name in args.FILE:
         if not quiet:
             print('Uploading '+file_name+'...')
@@ -116,12 +121,26 @@ def main():
         with open(file_name, 'rb') as f:
             r = requests.post(upload_url, data=payload, files={'filearg': f},
                     allow_redirects=False)
-            if r.status_code == 302: # redirect
-                if 'Location'  in r.headers:
-                    plot_url = r.headers['Location']
-                    if len(plot_url) > 0 and plot_url[0] == '/':
-                        plot_url = server + plot_url
-                    print('URL: '+plot_url)
+
+        plot_url = r.headers.get('Location', '')
+        if r.status_code == 302 and len(plot_url) > 0: # redirect
+            if plot_url[0] == '/':
+                plot_url = server + plot_url
+            print('URL: '+plot_url)
+        else:
+            failed = True
+            if r.status_code == 302:
+                reason = 'redirect without a Location header'
+            else:
+                # the server controls the body: keep control characters out of the terminal
+                excerpt = r.text[:ERROR_BODY_EXCERPT_LENGTH]
+                reason = ' '.join(''.join(
+                    c if c.isprintable() else ' ' for c in excerpt).split())
+            print('Failed to upload {}: HTTP {}: {}'.format(
+                file_name, r.status_code, reason), file=sys.stderr)
+
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == '__main__':
