@@ -34,3 +34,6 @@ jobs:
 
     - name: Check MAVSDK test scripts with flake8
       run: flake8 test/mavsdk_tests/*.py
+
+    - name: Run Tools unit tests
+      run: python3 -m unittest -v Tools/test_convert_ip.py
