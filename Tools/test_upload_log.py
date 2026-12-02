@@ -35,6 +35,7 @@ class UploadHandler(BaseHTTPRequestHandler):
         self.send_response(status)
         if location is not None:
             self.send_header('Location', location)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body.encode())
