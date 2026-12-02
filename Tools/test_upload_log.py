@@ -3,6 +3,7 @@
 Tests for upload_log.py against a local stand-in for the Flight Review server.
 
 Usage:
+  pip install pytest requests six
   python3 -m pytest Tools/test_upload_log.py
 """
 
@@ -14,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
+SUBPROCESS_TIMEOUT_S = 60  # far above a local upload, only stops a hung run
 UPLOAD_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'upload_log.py')
 
 
@@ -65,7 +67,7 @@ def upload(server, tmp_path, responses):
     return subprocess.run(
         [sys.executable, UPLOAD_LOG, '--quiet', '--source', 'CI',
          '--server', 'http://127.0.0.1:{}'.format(server.server_port)] + files,
-        capture_output=True, text=True, timeout=60)
+        capture_output=True, text=True, timeout=SUBPROCESS_TIMEOUT_S)
 
 
 def test_successful_upload_prints_url_and_exits_zero(server, tmp_path):
@@ -95,7 +97,20 @@ def test_long_error_body_is_truncated(server, tmp_path):
     result = upload(server, tmp_path, {'bad.ulg': (500, None, 'x' * 10000)})
 
     assert result.returncode != 0
+    assert 'bad.ulg' in result.stderr
+    assert '500' in result.stderr
+    assert 'x' * 100 in result.stderr
     assert len(result.stderr) < 1000
+
+
+def test_control_characters_in_error_body_are_not_printed(server, tmp_path):
+    result = upload(server, tmp_path, {'bad.ulg': (500, None, 'oops\x1b[2J\x07 done')})
+
+    assert result.returncode != 0
+    assert 'oops' in result.stderr
+    assert 'done' in result.stderr
+    assert '\x1b' not in result.stderr
+    assert '\x07' not in result.stderr
 
 
 def test_redirect_without_location_is_a_failure(server, tmp_path):
