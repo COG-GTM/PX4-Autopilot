@@ -56,6 +56,10 @@ validator = cerberus.Validator(schema)
 for yaml_file in yaml_files:
     if verbose: print("Validating {:}".format(yaml_file))
     document = load_yaml_file(yaml_file)
+    if document is None:
+        sys.exit("Validation of {:} failed: document is empty".format(yaml_file))
+    if not isinstance(document, dict):
+        sys.exit("Validation of {:} failed: top level must be a mapping".format(yaml_file))
     # ignore top-level entries prefixed with __
     for key in list(document.keys()):
         if key.startswith('__'): del document[key]
