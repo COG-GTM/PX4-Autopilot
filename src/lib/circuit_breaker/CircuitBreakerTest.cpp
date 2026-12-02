@@ -149,6 +149,24 @@ TEST_F(CircuitBreakerTest, disabledWithOtherBreakersKey)
 	}
 }
 
+TEST_F(CircuitBreakerTest, disabledWhenCallerPassesOtherKey)
+{
+	for (const Breaker &breaker : BREAKERS) {
+		// GIVEN: the parameter holds the breaker's own key
+		setBreaker(breaker.name, breaker.key);
+
+		for (const Breaker &other : BREAKERS) {
+			if (other.key == breaker.key) {
+				continue;
+			}
+
+			// THEN: asking with another breaker's key does not report it engaged
+			EXPECT_FALSE(circuit_breaker_enabled(breaker.name, other.key))
+					<< breaker.name << " asked with " << other.name << " key";
+		}
+	}
+}
+
 TEST_F(CircuitBreakerTest, disabledForUnknownParameter)
 {
 	// GIVEN: a name that is not a parameter
