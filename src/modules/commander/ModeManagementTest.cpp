@@ -32,6 +32,7 @@
  ****************************************************************************/
 
 #include <gtest/gtest.h>
+#include <string>
 #include "ModeManagement.hpp"
 
 static bool modeValid(uint8_t mode)
@@ -99,6 +100,78 @@ TEST(ModeManagementTest, Hashes)
 
 	EXPECT_FALSE(modes.hasFreeExternalModes());
 }
+
+TEST(ModeManagementTest, UnterminatedNameIsTruncated)
+{
+	// Name buffer as it can arrive from an external component: all bytes set, no terminator.
+	// Surround it with non-zero bytes so that an over-read would not find a terminator by chance.
+	struct {
+		char name[sizeof(Modes::Mode::name)];
+		char guard[8];
+	} source;
+	memset(&source, 'x', sizeof(source));
+	memset(source.name, 'A', sizeof(source.name));
+
+	Modes::Mode mode;
+	memset(mode.name, 'y', sizeof(mode.name));
+	mode.setName(source.name);
+
+	EXPECT_EQ(mode.name[sizeof(mode.name) - 1], '\0');
+	EXPECT_EQ(strnlen(mode.name, sizeof(mode.name)), sizeof(mode.name) - 1);
+	EXPECT_EQ(std::string(mode.name), std::string(sizeof(mode.name) - 1, 'A'));
+
+	// Shorter names are stored unchanged
+	mode.setName("short");
+	EXPECT_STREQ(mode.name, "short");
+}
+
+#ifndef CONSTRAINED_FLASH
+TEST(ModeManagementTest, RegistrationWithUnterminatedName)
+{
+	param_control_autosave(false);
+
+	for (int i = 0; i < Modes::MAX_NUM; ++i) {
+		char buffer[20];
+		snprintf(buffer, sizeof(buffer), "COM_MODE%u_HASH", i);
+		param_reset(param_find(buffer));
+	}
+
+	ExternalChecks external_checks;
+	external_checks.setExternalNavStates(Modes::FIRST_EXTERNAL_NAV_STATE, Modes::LAST_EXTERNAL_NAV_STATE);
+	ModeManagement mode_management(external_checks);
+
+	uORB::Subscription reply_sub{ORB_ID(register_ext_component_reply)};
+	uORB::Publication<register_ext_component_request_s> request_pub{ORB_ID(register_ext_component_request)};
+
+	// Register a mode whose name fills all 25 characters, without terminator
+	register_ext_component_request_s request{};
+	request.timestamp = hrt_absolute_time();
+	request.request_id = 1234;
+	memset(request.name, 'B', sizeof(request.name));
+	request.px4_ros2_api_version = register_ext_component_request_s::LATEST_PX4_ROS2_API_VERSION;
+	request.register_arming_check = true;
+	request.register_mode = true;
+	ASSERT_TRUE(request_pub.publish(request));
+
+	ModeManagement::UpdateRequest update_request{};
+	mode_management.update(vehicle_status_s::VEHICLE_TYPE_ROTARY_WING, false, false,
+			       vehicle_status_s::NAVIGATION_STATE_MANUAL, update_request);
+
+	register_ext_component_reply_s reply{};
+	ASSERT_TRUE(reply_sub.update(&reply));
+	EXPECT_TRUE(reply.success);
+	EXPECT_EQ(reply.request_id, request.request_id);
+	ASSERT_TRUE(modeValid(reply.mode_id));
+
+	// The stored hash is computed from the stored name, so it must match the name truncated to 24 characters
+	const std::string truncated_name(sizeof(request.name) - 1, 'B');
+	EXPECT_EQ(readHash(reply.mode_id - Modes::FIRST_EXTERNAL_NAV_STATE),
+		  (int32_t)events::util::hash_32_fnv1a_const(truncated_name.c_str()));
+
+	// The name echoed in the reply is terminated as well
+	EXPECT_EQ(reply.name[sizeof(reply.name) - 1], '\0');
+}
+#endif // CONSTRAINED_FLASH
 
 TEST(ModeManagementTest, VtolFixedwingSetpointRegistration)
 {

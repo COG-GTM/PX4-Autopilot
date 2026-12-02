@@ -328,7 +328,7 @@ void ModeManagement::checkNewRegistrations(UpdateRequest &update_request)
 
 				if (request.register_mode) {
 					Modes::Mode mode{};
-					strncpy(mode.name, request.name, sizeof(mode.name));
+					mode.setName(request.name);
 
 					if (request.enable_replace_internal_mode) {
 						mode.replaces_nav_state = request.replace_internal_mode;
