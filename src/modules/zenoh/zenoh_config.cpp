@@ -454,7 +454,8 @@ void Zenoh_Config::getNetworkConfig(char *mode, char *locator)
 
 		if (config_mode) {
 			config_mode[strcspn(config_mode, "\n")] = 0;
-			strncpy(mode, config_mode, NET_MODE_SIZE);
+			strncpy(mode, config_mode, NET_MODE_SIZE - 1);
+			mode[NET_MODE_SIZE - 1] = '\0';
 
 		} else {
 			mode[0] = 0;
@@ -462,7 +463,8 @@ void Zenoh_Config::getNetworkConfig(char *mode, char *locator)
 
 		if (nfields >= 2) {
 			const char *config_locator = fields[1];
-			strncpy(locator, config_locator, NET_LOCATOR_SIZE);
+			strncpy(locator, config_locator, NET_LOCATOR_SIZE - 1);
+			locator[NET_LOCATOR_SIZE - 1] = '\0';
 
 		} else {
 			locator[0] = 0;
@@ -675,8 +677,10 @@ int Zenoh_Config::getPubSubMapping(char *topic, char *type, int *instance, const
 
 #endif
 
-					strncpy(type, fields[1], TOPIC_INFO_SIZE);
-					strncpy(topic, fields[0], TOPIC_INFO_SIZE);
+					strncpy(type, fields[1], TOPIC_INFO_SIZE - 1);
+					type[TOPIC_INFO_SIZE - 1] = '\0';
+					strncpy(topic, fields[0], TOPIC_INFO_SIZE - 1);
+					topic[TOPIC_INFO_SIZE - 1] = '\0';
 					return 1;
 
 				} else {
