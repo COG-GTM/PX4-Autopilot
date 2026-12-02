@@ -34,3 +34,8 @@ jobs:
 
     - name: Check MAVSDK test scripts with flake8
       run: flake8 test/mavsdk_tests/*.py
+
+    - name: Test upload_log.py
+      run: |
+        pip install pytest requests six
+        python -m pytest Tools/test_upload_log.py
