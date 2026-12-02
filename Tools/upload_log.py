@@ -132,7 +132,10 @@ def main():
             if r.status_code == 302:
                 reason = 'redirect without a Location header'
             else:
-                reason = ' '.join(r.text[:ERROR_BODY_EXCERPT_LENGTH].split())
+                # the server controls the body: keep control characters out of the terminal
+                excerpt = r.text[:ERROR_BODY_EXCERPT_LENGTH]
+                reason = ' '.join(''.join(
+                    c if c.isprintable() else ' ' for c in excerpt).split())
             print('Failed to upload {}: HTTP {}: {}'.format(
                 file_name, r.status_code, reason), file=sys.stderr)
 
