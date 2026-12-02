@@ -113,7 +113,8 @@ int ZENOH::generate_rmw_zenoh_topic_keyexpr(const char *topic, const uint8_t *ri
 	const char *type_name = getTypeName(type);
 
 	if (type_name) {
-		strncpy(type, type_name, TOPIC_INFO_SIZE);
+		strncpy(type, type_name, TOPIC_INFO_SIZE - 1);
+		type[TOPIC_INFO_SIZE - 1] = '\0';
 		toCamelCase(type); // Convert uORB type to camel case
 
 #ifdef CONFIG_ZENOH_KEY_TYPE_HASH
@@ -152,7 +153,8 @@ int ZENOH::generate_rmw_zenoh_topic_liveliness_keyexpr(const z_id_t *id, const c
 	char topic_lv[TOPIC_INFO_SIZE];
 	char *str = &topic_lv[0];
 
-	strncpy(topic_lv, topic, sizeof(topic_lv));
+	strncpy(topic_lv, topic, sizeof(topic_lv) - 1);
+	topic_lv[sizeof(topic_lv) - 1] = '\0';
 
 	while (*str) {
 		if (*str == '/') {
