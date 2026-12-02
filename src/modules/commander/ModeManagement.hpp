@@ -33,6 +33,8 @@
 
 #pragma once
 
+#include <string.h>
+
 #include <drivers/drv_hrt.h>
 
 #include <uORB/Publication.hpp>
@@ -92,6 +94,16 @@ public:
 		static constexpr uint8_t REPLACES_NAV_STATE_NONE = 0xff;
 
 		char name[sizeof(register_ext_component_request_s::name)] {};
+
+		/**
+		 * Set the name from a buffer that is not guaranteed to be null-terminated (e.g. a uORB message field).
+		 * At most sizeof(name) - 1 characters are read and the stored name is always null-terminated.
+		 */
+		void setName(const char *new_name)
+		{
+			strncpy(name, new_name, sizeof(name) - 1);
+			name[sizeof(name) - 1] = '\0';
+		}
 		bool valid{false};
 		uint8_t replaces_nav_state{REPLACES_NAV_STATE_NONE};
 		bool unresponsive_reported{false};
