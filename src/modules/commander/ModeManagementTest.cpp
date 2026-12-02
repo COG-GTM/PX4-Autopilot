@@ -118,7 +118,7 @@ TEST(ModeManagementTest, UnterminatedNameIsTruncated)
 
 	EXPECT_EQ(mode.name[sizeof(mode.name) - 1], '\0');
 	EXPECT_EQ(strnlen(mode.name, sizeof(mode.name)), sizeof(mode.name) - 1);
-	EXPECT_EQ(std::string(mode.name), std::string(sizeof(mode.name) - 1, 'A'));
+	EXPECT_EQ(std::string(mode.name, strnlen(mode.name, sizeof(mode.name))), std::string(sizeof(mode.name) - 1, 'A'));
 
 	// Shorter names are stored unchanged
 	mode.setName("short");
